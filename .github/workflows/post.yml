@@ -20,7 +20,10 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_RU }}
         run: |
           python - <<'EOF'
-          import json, os, urllib.request
+          import json, os, sys, urllib.request
+          if not os.path.exists("posts/tg_post2.json"):
+              print("posts/tg_post2.json нет — пост уже отправлен страховкой. Тихий выход.")
+              sys.exit(0)
           data = open("posts/tg_post2.json", encoding="utf-8").read()
           body = json.dumps(json.loads(data)).encode()
           req = urllib.request.Request(
@@ -29,7 +32,13 @@ jobs:
           print(urllib.request.urlopen(req, timeout=30).read().decode()[:120])
           EOF
       - name: Remove sent file
-        run: git rm -q posts/tg_post2.json && git commit -qm "post sent [skip ci]" && git push -q
+        if: success()
+        run: |
+          if [ -f posts/tg_post2.json ]; then
+            git rm -q posts/tg_post2.json && git commit -qm "post sent [skip ci]" && git push -q
+          else
+            echo "Файла уже нет — убрала страховка, пропускаем"
+          fi
 
   friday:
     if: github.event_name == 'schedule' && github.event.schedule == '0 4 * * 5'
@@ -41,7 +50,10 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_RU }}
         run: |
           python - <<'EOF'
-          import json, os, urllib.request
+          import json, os, sys, urllib.request
+          if not os.path.exists("posts/tg_post3.json"):
+              print("posts/tg_post3.json нет — пост уже отправлен страховкой. Тихий выход.")
+              sys.exit(0)
           data = open("posts/tg_post3.json", encoding="utf-8").read()
           body = json.dumps(json.loads(data)).encode()
           req = urllib.request.Request(
@@ -50,7 +62,13 @@ jobs:
           print(urllib.request.urlopen(req, timeout=30).read().decode()[:120])
           EOF
       - name: Remove sent file
-        run: git rm -q posts/tg_post3.json && git commit -qm "post sent [skip ci]" && git push -q
+        if: success()
+        run: |
+          if [ -f posts/tg_post3.json ]; then
+            git rm -q posts/tg_post3.json && git commit -qm "post sent [skip ci]" && git push -q
+          else
+            echo "Файла уже нет — убрала страховка, пропускаем"
+          fi
 
   manual:
     if: github.event_name == 'workflow_dispatch'
@@ -62,7 +80,10 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_RU }}
         run: |
           python - <<'EOF'
-          import json, os, urllib.request
+          import json, os, sys, urllib.request
+          if not os.path.exists("posts/test.json"):
+              print("posts/test.json нет — тихий выход.")
+              sys.exit(0)
           data = open("posts/test.json", encoding="utf-8").read()
           body = json.dumps(json.loads(data)).encode()
           req = urllib.request.Request(
